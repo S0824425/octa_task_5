@@ -1,0 +1,268 @@
+-- WorkFlow · PostgreSQL 18
+-- Полная схема + демо-данные. Запуск: psql -U postgres -h localhost -f db.db
+-- Демо-пароль всех пользователей: workflow
+
+-- WorkFlow · PostgreSQL schema (уровень 4)
+-- Все данные живут на сервере: заявки, комментарии, история, пользователи, сессии.
+
+CREATE TABLE IF NOT EXISTS customers (
+  id         TEXT PRIMARY KEY,
+  name       TEXT NOT NULL,
+  company    TEXT NOT NULL,
+  email      TEXT,
+  phone      TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS categories (
+  id         TEXT PRIMARY KEY,
+  name       TEXT NOT NULL,
+  color      TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id            TEXT PRIMARY KEY,
+  name          TEXT NOT NULL,
+  email         TEXT NOT NULL UNIQUE,
+  role          TEXT NOT NULL CHECK (role IN ('client', 'operator', 'agent', 'admin')),
+  customer_id   TEXT REFERENCES customers(id) ON DELETE SET NULL,
+  password_hash TEXT NOT NULL,
+  is_active     BOOLEAN NOT NULL DEFAULT TRUE,
+  avatar_color  TEXT NOT NULL DEFAULT '#79cee8',
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS requests (
+  id           TEXT PRIMARY KEY,
+  number       TEXT NOT NULL UNIQUE,
+  title        TEXT NOT NULL,
+  description  TEXT NOT NULL DEFAULT '',
+  status       TEXT NOT NULL DEFAULT 'new'
+               CHECK (status IN ('new', 'assigned', 'in-progress', 'waiting', 'escalated', 'resolved', 'closed')),
+  priority     TEXT NOT NULL DEFAULT 'normal'
+               CHECK (priority IN ('critical', 'high', 'normal', 'low')),
+  customer_id  TEXT REFERENCES customers(id) ON DELETE SET NULL,
+  category_id  TEXT REFERENCES categories(id) ON DELETE SET NULL,
+  assignee_id  TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_by   TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  due_at       TIMESTAMPTZ,
+  sla_progress INTEGER NOT NULL DEFAULT 0,
+  version      INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS request_tags (
+  request_id TEXT NOT NULL REFERENCES requests(id) ON DELETE CASCADE,
+  tag        TEXT NOT NULL,
+  PRIMARY KEY (request_id, tag)
+);
+
+CREATE TABLE IF NOT EXISTS comments (
+  id         TEXT PRIMARY KEY,
+  request_id TEXT NOT NULL REFERENCES requests(id) ON DELETE CASCADE,
+  author_id  TEXT REFERENCES users(id) ON DELETE SET NULL,
+  body       TEXT NOT NULL,
+  internal   BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS timeline (
+  id          TEXT PRIMARY KEY,
+  request_id  TEXT NOT NULL REFERENCES requests(id) ON DELETE CASCADE,
+  type        TEXT NOT NULL,
+  title       TEXT NOT NULL,
+  description TEXT,
+  author_id   TEXT REFERENCES users(id) ON DELETE SET NULL,
+  author      TEXT NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token      TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS requests_customer_idx ON requests (customer_id);
+CREATE INDEX IF NOT EXISTS requests_assignee_idx ON requests (assignee_id);
+CREATE INDEX IF NOT EXISTS requests_status_idx ON requests (status);
+CREATE INDEX IF NOT EXISTS requests_updated_idx ON requests (updated_at DESC);
+CREATE INDEX IF NOT EXISTS comments_request_idx ON comments (request_id, created_at);
+CREATE INDEX IF NOT EXISTS timeline_request_idx ON timeline (request_id, created_at);
+CREATE INDEX IF NOT EXISTS sessions_expires_idx ON sessions (expires_at);
+
+BEGIN;
+TRUNCATE sessions, timeline, comments, request_tags, requests, users, customers, categories CASCADE;
+
+-- Клиенты
+INSERT INTO customers (id, name, company, email, phone) VALUES ('c-1', 'Брунгильда Брунгильдовна', 'АО «Вектор»', 'b.brungildovna@vector.ru', '+7 (901) 240-11-08');
+INSERT INTO customers (id, name, company, email, phone) VALUES ('c-10', 'Ирина Сокол', 'ООО «Восход»', 'i.sokol@voskhod.ru', NULL);
+INSERT INTO customers (id, name, company, email, phone) VALUES ('c-11', 'Тимур Асланов', 'ООО «Лотос»', 't.aslanov@lotos.ru', NULL);
+INSERT INTO customers (id, name, company, email, phone) VALUES ('c-12', 'Наталья Ри', 'АО «Спектр»', 'n.ri@spektr.ru', NULL);
+INSERT INTO customers (id, name, company, email, phone) VALUES ('c-2', 'Марк Левин', 'ИП Левин', 'mark.levin@mail.ru', '+7 (914) 332-90-21');
+INSERT INTO customers (id, name, company, email, phone) VALUES ('c-3', 'Елена Ким', 'ООО «Северный свет»', 'e.kim@northlight.ru', NULL);
+INSERT INTO customers (id, name, company, email, phone) VALUES ('c-4', 'Павел Орлов', 'ООО «Дельта»', 'p.orlov@delta.ru', NULL);
+INSERT INTO customers (id, name, company, email, phone) VALUES ('c-5', 'Ольга Тан', 'ООО «Альфа-Сервис»', 'o.tan@alfa-service.ru', NULL);
+INSERT INTO customers (id, name, company, email, phone) VALUES ('c-6', 'Сергей Ким', 'ООО «Торговый дом Юг»', 's.kim@tdyug.ru', NULL);
+INSERT INTO customers (id, name, company, email, phone) VALUES ('c-7', 'Денис Волков', 'ООО «Ритм»', 'd.volkov@ritm.ru', NULL);
+INSERT INTO customers (id, name, company, email, phone) VALUES ('c-8', 'Алина Гром', 'АО «Прогресс»', 'a.grom@progress.ru', NULL);
+INSERT INTO customers (id, name, company, email, phone) VALUES ('c-9', 'Виктор Лу', 'ООО «Меркурий»', 'v.lu@mercury.ru', NULL);
+
+-- Категории
+INSERT INTO categories (id, name, color) VALUES ('cat-1', 'Доступ и учётные записи', NULL);
+INSERT INTO categories (id, name, color) VALUES ('cat-2', 'Почтовые сервисы', NULL);
+INSERT INTO categories (id, name, color) VALUES ('cat-3', 'Отчётность', NULL);
+INSERT INTO categories (id, name, color) VALUES ('cat-4', 'Лицензии', NULL);
+INSERT INTO categories (id, name, color) VALUES ('cat-5', 'Производительность', NULL);
+INSERT INTO categories (id, name, color) VALUES ('cat-6', 'Интеграции', NULL);
+INSERT INTO categories (id, name, color) VALUES ('cat-7', 'Мобильное приложение', NULL);
+INSERT INTO categories (id, name, color) VALUES ('cat-8', 'Документы', NULL);
+
+-- Пользователи (роли: client, operator, agent, admin)
+INSERT INTO users (id, name, email, role, customer_id, password_hash, is_active, avatar_color) VALUES ('u-1', 'Брунгильда Б.', 'b.brungildovna@workflow.ru', 'operator', NULL, 'a1b2c3d4e5f60718293a4b5c6d7e8f90:2f40a2a99ffda6db3584b66409be4c1bda52a85e73bf6f9d8123eadf3a50e3c8175009f925dcc841b1995f7bdd693b893c3dc540471e7d9baea6a1c3bf87354d', TRUE, '#79cee8');
+INSERT INTO users (id, name, email, role, customer_id, password_hash, is_active, avatar_color) VALUES ('u-2', 'Игорь С.', 'i.s@workflow.ru', 'agent', NULL, 'a1b2c3d4e5f60718293a4b5c6d7e8f90:2f40a2a99ffda6db3584b66409be4c1bda52a85e73bf6f9d8123eadf3a50e3c8175009f925dcc841b1995f7bdd693b893c3dc540471e7d9baea6a1c3bf87354d', TRUE, '#bbb6ff');
+INSERT INTO users (id, name, email, role, customer_id, password_hash, is_active, avatar_color) VALUES ('u-3', 'Анна П.', 'a.p@workflow.ru', 'agent', NULL, 'a1b2c3d4e5f60718293a4b5c6d7e8f90:2f40a2a99ffda6db3584b66409be4c1bda52a85e73bf6f9d8123eadf3a50e3c8175009f925dcc841b1995f7bdd693b893c3dc540471e7d9baea6a1c3bf87354d', TRUE, '#80e1b3');
+INSERT INTO users (id, name, email, role, customer_id, password_hash, is_active, avatar_color) VALUES ('u-4', 'Мария Д.', 'm.d@workflow.ru', 'agent', NULL, 'a1b2c3d4e5f60718293a4b5c6d7e8f90:2f40a2a99ffda6db3584b66409be4c1bda52a85e73bf6f9d8123eadf3a50e3c8175009f925dcc841b1995f7bdd693b893c3dc540471e7d9baea6a1c3bf87354d', TRUE, '#ffd482');
+INSERT INTO users (id, name, email, role, customer_id, password_hash, is_active, avatar_color) VALUES ('u-5', 'Артём К.', 'a.k@workflow.ru', 'agent', NULL, 'a1b2c3d4e5f60718293a4b5c6d7e8f90:2f40a2a99ffda6db3584b66409be4c1bda52a85e73bf6f9d8123eadf3a50e3c8175009f925dcc841b1995f7bdd693b893c3dc540471e7d9baea6a1c3bf87354d', TRUE, '#ff91ae');
+INSERT INTO users (id, name, email, role, customer_id, password_hash, is_active, avatar_color) VALUES ('u-6', 'Оператор', 'operator@workflow.ru', 'operator', NULL, 'a1b2c3d4e5f60718293a4b5c6d7e8f90:2f40a2a99ffda6db3584b66409be4c1bda52a85e73bf6f9d8123eadf3a50e3c8175009f925dcc841b1995f7bdd693b893c3dc540471e7d9baea6a1c3bf87354d', TRUE, '#79cee8');
+INSERT INTO users (id, name, email, role, customer_id, password_hash, is_active, avatar_color) VALUES ('u-admin', 'Администратор', 'admin@workflow.ru', 'admin', NULL, 'a1b2c3d4e5f60718293a4b5c6d7e8f90:2f40a2a99ffda6db3584b66409be4c1bda52a85e73bf6f9d8123eadf3a50e3c8175009f925dcc841b1995f7bdd693b893c3dc540471e7d9baea6a1c3bf87354d', TRUE, '#c548ab');
+INSERT INTO users (id, name, email, role, customer_id, password_hash, is_active, avatar_color) VALUES ('u-client', 'Брунгильда Брунгильдовна', 'client@workflow.ru', 'client', 'c-1', 'a1b2c3d4e5f60718293a4b5c6d7e8f90:2f40a2a99ffda6db3584b66409be4c1bda52a85e73bf6f9d8123eadf3a50e3c8175009f925dcc841b1995f7bdd693b893c3dc540471e7d9baea6a1c3bf87354d', TRUE, '#79cee8');
+INSERT INTO users (id, name, email, role, customer_id, password_hash, is_active, avatar_color) VALUES ('u-client-2', 'Марк Левин', 'client2@workflow.ru', 'client', 'c-2', 'a1b2c3d4e5f60718293a4b5c6d7e8f90:2f40a2a99ffda6db3584b66409be4c1bda52a85e73bf6f9d8123eadf3a50e3c8175009f925dcc841b1995f7bdd693b893c3dc540471e7d9baea6a1c3bf87354d', TRUE, '#bbb6ff');
+INSERT INTO users (id, name, email, role, customer_id, password_hash, is_active, avatar_color) VALUES ('u-disabled', 'Деактивированный сотрудник', 'disabled@workflow.ru', 'agent', NULL, 'a1b2c3d4e5f60718293a4b5c6d7e8f90:2f40a2a99ffda6db3584b66409be4c1bda52a85e73bf6f9d8123eadf3a50e3c8175009f925dcc841b1995f7bdd693b893c3dc540471e7d9baea6a1c3bf87354d', FALSE, '#8e88a8');
+
+-- Заявки
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1020', '#1020', 'Обращение без дополнительных данных', '', 'new', 'normal', NULL, NULL, NULL, 'u-6', '2026-12-01T00:00:00.000Z'::timestamptz, '2026-12-01T00:00:00.000Z'::timestamptz, NULL::timestamptz, 0);
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1021', '#1021', 'Недоступен раздел «Тарифы»', 'При открытии тарифов — белый экран.', 'resolved', 'normal', 'c-10', 'cat-4', 'u-1', 'u-6', '2026-11-28T04:10:00.000Z'::timestamptz, '2026-11-29T23:00:00.000Z'::timestamptz, '2026-12-01T08:00:00.000Z'::timestamptz, 100);
+INSERT INTO request_tags (request_id, tag) VALUES ('1021', 'Тарифы') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1022', '#1022', 'Проблема с загрузкой аватара', 'Аватар не сохраняется, после загрузки показывается ошибка.', 'assigned', 'low', 'c-9', 'cat-7', 'u-4', 'u-6', '2026-12-01T06:45:00.000Z'::timestamptz, '2026-12-01T07:10:00.000Z'::timestamptz, '2026-12-07T02:00:00.000Z'::timestamptz, 15);
+INSERT INTO request_tags (request_id, tag) VALUES ('1022', 'Аватар') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1023', '#1023', 'Ошибка синхронизации календаря', 'Встречи не появляются в календаре после создания.', 'in-progress', 'high', 'c-8', 'cat-6', 'u-2', 'u-6', '2026-11-30T22:00:00.000Z'::timestamptz, '2026-12-01T23:05:00.000Z'::timestamptz, '2026-12-03T08:00:00.000Z'::timestamptz, 41);
+INSERT INTO request_tags (request_id, tag) VALUES ('1023', 'Календарь') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1024', '#1024', 'Нужен доступ к аналитике', 'Просим включить роль аналитика для двух сотрудников.', 'new', 'low', 'c-7', 'cat-1', NULL, 'u-6', '2026-12-02T02:20:00.000Z'::timestamptz, '2026-12-02T02:20:00.000Z'::timestamptz, '2026-12-09T08:00:00.000Z'::timestamptz, 4);
+INSERT INTO request_tags (request_id, tag) VALUES ('1024', 'Роли') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1025', '#1025', 'Не приходит SMS с кодом', 'Код подтверждения не приходит на номер клиента.', 'closed', 'normal', 'c-6', 'cat-2', 'u-4', 'u-6', '2026-11-26T23:00:00.000Z'::timestamptz, '2026-11-28T00:15:00.000Z'::timestamptz, '2026-11-29T08:00:00.000Z'::timestamptz, 100);
+INSERT INTO request_tags (request_id, tag) VALUES ('1025', 'SMS') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1026', '#1026', 'Медленная выгрузка отчётов', 'Отчёт за квартал формируется более 5 минут.', 'waiting', 'normal', 'c-5', 'cat-3', 'u-3', 'u-6', '2026-12-01T03:20:00.000Z'::timestamptz, '2026-12-01T20:30:00.000Z'::timestamptz, '2026-12-05T08:00:00.000Z'::timestamptz, 51);
+INSERT INTO request_tags (request_id, tag) VALUES ('1026', 'Отчёты') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1027', '#1027', 'Ошибка при оплате лицензии', 'Платёж отклоняется, хотя карта действующая.', 'escalated', 'high', 'c-4', 'cat-4', 'u-1', 'u-6', '2026-11-30T05:30:00.000Z'::timestamptz, '2026-12-01T21:45:00.000Z'::timestamptz, '2026-12-02T08:00:00.000Z'::timestamptz, 76);
+INSERT INTO request_tags (request_id, tag) VALUES ('1027', 'Оплата') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1028', '#1028', 'Требуется доступ к новой базе', 'Новому сотруднику нужен доступ к базе клиентов и справочнику.', 'resolved', 'low', 'c-3', 'cat-1', 'u-1', 'u-6', '2026-11-29T00:00:00.000Z'::timestamptz, '2026-11-30T01:20:00.000Z'::timestamptz, '2026-12-02T02:00:00.000Z'::timestamptz, 100);
+INSERT INTO request_tags (request_id, tag) VALUES ('1028', 'Доступ') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1029', '#1029', 'Некорректный экспорт в CSV', 'В CSV попадают лишние столбцы, разделитель — точка с запятой.', 'assigned', 'normal', 'c-2', 'cat-3', 'u-3', 'u-6', '2026-11-30T02:40:00.000Z'::timestamptz, '2026-12-01T05:05:00.000Z'::timestamptz, '2026-12-05T08:00:00.000Z'::timestamptz, 44);
+INSERT INTO request_tags (request_id, tag) VALUES ('1029', 'CSV') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1030', '#1030', 'Не открывается раздел «Документы»', 'Раздел документов возвращает пустой экран при переходе из меню.', 'in-progress', 'normal', 'c-1', 'cat-8', 'u-2', 'u-6', '2026-11-30T23:15:00.000Z'::timestamptz, '2026-12-01T22:10:00.000Z'::timestamptz, '2026-12-04T02:00:00.000Z'::timestamptz, 38);
+INSERT INTO request_tags (request_id, tag) VALUES ('1030', 'Документы') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1031', '#1031', 'Проблема с двухфакторной аутентификацией', 'Коды из приложения-аутентификатора не принимаются, пользователь заблокирован.', 'new', 'high', 'c-12', 'cat-1', NULL, 'u-6', '2026-12-02T01:40:00.000Z'::timestamptz, '2026-12-02T01:40:00.000Z'::timestamptz, '2026-12-03T02:00:00.000Z'::timestamptz, 9);
+INSERT INTO request_tags (request_id, tag) VALUES ('1031', '2FA') ON CONFLICT DO NOTHING;
+INSERT INTO request_tags (request_id, tag) VALUES ('1031', 'Блокировка') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1032', '#1032', 'Заявка на добавление новой роли', 'Просим добавить роль «Наблюдатель» с доступом только на чтение.', 'new', 'low', 'c-11', 'cat-1', NULL, 'u-6', '2026-12-01T07:30:00.000Z'::timestamptz, '2026-12-01T07:30:00.000Z'::timestamptz, '2026-12-08T08:00:00.000Z'::timestamptz, 6);
+INSERT INTO request_tags (request_id, tag) VALUES ('1032', 'Роли') ON CONFLICT DO NOTHING;
+INSERT INTO request_tags (request_id, tag) VALUES ('1032', 'Права') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1033', '#1033', 'Сбой синхронизации с 1С', 'С 6:00 не проходит синхронизация заказов с 1С. В журнале интеграции повторяется ошибка таймаута.', 'waiting', 'critical', 'c-10', 'cat-6', 'u-3', 'u-6', '2026-12-01T20:05:00.000Z'::timestamptz, '2026-12-02T00:12:00.000Z'::timestamptz, '2026-12-02T06:00:00.000Z'::timestamptz, 64);
+INSERT INTO request_tags (request_id, tag) VALUES ('1033', '1С') ON CONFLICT DO NOTHING;
+INSERT INTO request_tags (request_id, tag) VALUES ('1033', 'Синхронизация') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1034', '#1034', 'Нужна консультация по настройке SLA', 'Помогите настроить разные SLA для клиентов из разных тарифных планов.', 'closed', 'low', 'c-9', 'cat-5', 'u-4', 'u-6', '2026-11-28T00:15:00.000Z'::timestamptz, '2026-11-29T06:40:00.000Z'::timestamptz, '2026-12-01T08:00:00.000Z'::timestamptz, 100);
+INSERT INTO request_tags (request_id, tag) VALUES ('1034', 'SLA') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1035', '#1035', 'Ошибка 403 при выгрузке документов', 'При скачивании документов из карточки клиента появляется ошибка 403. Права на просмотр есть.', 'resolved', 'normal', 'c-8', 'cat-8', 'u-2', 'u-6', '2026-11-30T04:05:00.000Z'::timestamptz, '2026-12-01T08:20:00.000Z'::timestamptz, '2026-12-02T08:00:00.000Z'::timestamptz, 100);
+INSERT INTO request_tags (request_id, tag) VALUES ('1035', 'Документы') ON CONFLICT DO NOTHING;
+INSERT INTO request_tags (request_id, tag) VALUES ('1035', 'Права') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1036', '#1036', 'Не приходят push-уведомления', 'После переустановки мобильного приложения перестали приходить push-уведомления о новых заявках.', 'assigned', 'low', 'c-7', 'cat-7', 'u-4', 'u-6', '2026-12-01T23:10:00.000Z'::timestamptz, '2026-12-01T23:22:00.000Z'::timestamptz, '2026-12-06T02:00:00.000Z'::timestamptz, 8);
+INSERT INTO request_tags (request_id, tag) VALUES ('1036', 'Push') ON CONFLICT DO NOTHING;
+INSERT INTO request_tags (request_id, tag) VALUES ('1036', 'iOS') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1037', '#1037', 'Импорт клиентов из Excel завершается ошибкой', 'При загрузке файла с 480 клиентами процесс завершается на 60% и выдаёт ошибку в строке 287.', 'assigned', 'high', 'c-6', 'cat-6', 'u-3', 'u-6', '2026-12-01T22:55:00.000Z'::timestamptz, '2026-12-01T23:30:00.000Z'::timestamptz, '2026-12-03T05:00:00.000Z'::timestamptz, 22);
+INSERT INTO request_tags (request_id, tag) VALUES ('1037', 'Импорт') ON CONFLICT DO NOTHING;
+INSERT INTO request_tags (request_id, tag) VALUES ('1037', 'Excel') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1038', '#1038', 'Медленно загружается личный кабинет', 'Последние два дня личный кабинет открывается более 10 секунд, особенно с 9 до 11 утра.', 'in-progress', 'normal', 'c-5', 'cat-5', 'u-2', 'u-6', '2026-12-01T01:30:00.000Z'::timestamptz, '2026-12-01T23:48:00.000Z'::timestamptz, '2026-12-04T08:00:00.000Z'::timestamptz, 55);
+INSERT INTO request_tags (request_id, tag) VALUES ('1038', 'Производительность') ON CONFLICT DO NOTHING;
+INSERT INTO request_tags (request_id, tag) VALUES ('1038', 'ЛК') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1039', '#1039', 'Нужно продлить лицензию на 12 месяцев', 'Заканчивается срок действия лицензии на 25 рабочих мест. Просим выставить счёт на продление.', 'new', 'normal', 'c-4', 'cat-4', 'u-2', 'u-6', '2026-12-02T00:05:00.000Z'::timestamptz, '2026-12-03T01:32:34.351Z'::timestamptz, '2026-12-05T08:00:00.000Z'::timestamptz, 12);
+INSERT INTO request_tags (request_id, tag) VALUES ('1039', 'Лицензии') ON CONFLICT DO NOTHING;
+INSERT INTO request_tags (request_id, tag) VALUES ('1039', 'Счёт') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1040', '#1040', 'Ошибка при формировании отчёта', 'При выгрузке отчёта за ноябрь сервис возвращает ошибку 500. Отчёт нужен для планирования бюджета.', 'escalated', 'critical', 'c-3', 'cat-3', 'u-3', 'u-6', '2026-12-01T06:20:00.000Z'::timestamptz, '2026-12-02T01:55:00.000Z'::timestamptz, '2026-12-02T10:00:00.000Z'::timestamptz, 82);
+INSERT INTO request_tags (request_id, tag) VALUES ('1040', 'Отчёты') ON CONFLICT DO NOTHING;
+INSERT INTO request_tags (request_id, tag) VALUES ('1040', 'Бюджет') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1041', '#1041', 'Не приходит письмо с подтверждением', 'Пользователь не получает письмо с подтверждением регистрации. Письма нет ни во входящих, ни в спаме.', 'waiting', 'normal', 'c-2', 'cat-2', 'u-2', 'u-6', '2026-12-01T21:40:00.000Z'::timestamptz, '2026-12-02T02:31:00.000Z'::timestamptz, '2026-12-04T02:00:00.000Z'::timestamptz, 28);
+INSERT INTO request_tags (request_id, tag) VALUES ('1041', 'E-mail') ON CONFLICT DO NOTHING;
+INSERT INTO request_tags (request_id, tag) VALUES ('1041', 'Регистрация') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1042', '#1042', 'Не работает доступ к CRM', 'После вчерашнего обновления все сотрудники отдела продаж не могут авторизоваться в CRM: форма принимает пароль, но возвращает ошибку 500. Работа отдела остановлена.', 'closed', 'high', 'c-1', 'cat-1', 'u-1', 'u-6', '2026-12-01T22:12:00.000Z'::timestamptz, '2026-12-03T01:10:36.464Z'::timestamptz, '2026-12-03T08:00:00.000Z'::timestamptz, 46);
+INSERT INTO request_tags (request_id, tag) VALUES ('1042', 'CRM') ON CONFLICT DO NOTHING;
+INSERT INTO request_tags (request_id, tag) VALUES ('1042', 'Авторизация') ON CONFLICT DO NOTHING;
+INSERT INTO requests (id, number, title, description, status, priority, customer_id, category_id, assignee_id, created_by, created_at, updated_at, due_at, sla_progress) VALUES ('1043', '#1043', 'Тестовая заявка из PostgreSQL', 'Проверка сквозного сценария создания заявки через сервер.', 'in-progress', 'normal', 'c-1', NULL, NULL, 'u-6', '2026-12-03T01:24:06.753Z'::timestamptz, '2026-12-03T01:24:49.595Z'::timestamptz, '2026-12-05T01:24:06.753Z'::timestamptz, 0);
+
+-- История заявок
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1025-t1', '1025', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-11-26T23:00:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1034-t1', '1034', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-11-28T00:15:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1025-t2', '1025', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-11-28T00:15:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1025-t3', '1025', 'resolved', 'Заявка решена', NULL, NULL, 'Исполнитель', '2026-11-28T00:15:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1021-t1', '1021', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-11-28T04:10:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1028-t1', '1028', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-11-29T00:00:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1034-t2', '1034', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-11-29T06:40:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1034-t3', '1034', 'resolved', 'Заявка решена', NULL, NULL, 'Исполнитель', '2026-11-29T06:40:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1021-t3', '1021', 'resolved', 'Заявка решена', NULL, NULL, 'Исполнитель', '2026-11-29T23:00:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1021-t2', '1021', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-11-29T23:00:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1028-t2', '1028', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-11-30T01:20:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1028-t3', '1028', 'resolved', 'Заявка решена', NULL, NULL, 'Исполнитель', '2026-11-30T01:20:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1029-t1', '1029', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-11-30T02:40:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1035-t1', '1035', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-11-30T04:05:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1027-t1', '1027', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-11-30T05:30:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1023-t1', '1023', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-11-30T22:00:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1030-t1', '1030', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-11-30T23:15:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1020-t1', '1020', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-12-01T00:00:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1038-t1', '1038', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-12-01T01:30:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1026-t1', '1026', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-12-01T03:20:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1029-t2', '1029', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-12-01T05:05:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1040-t1', '1040', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-12-01T06:20:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1022-t1', '1022', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-12-01T06:45:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1022-t2', '1022', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-12-01T07:10:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1032-t1', '1032', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-12-01T07:30:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1035-t2', '1035', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-12-01T08:20:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1035-t3', '1035', 'resolved', 'Заявка решена', NULL, NULL, 'Исполнитель', '2026-12-01T08:20:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1033-t1', '1033', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-12-01T20:05:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1026-t2', '1026', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-12-01T20:30:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1041-t1', '1041', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-12-01T21:40:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1027-t2', '1027', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-12-01T21:45:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1027-t4', '1027', 'escalated', 'Заявка эскалирована', NULL, NULL, 'Оператор', '2026-12-01T21:45:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1030-t2', '1030', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-12-01T22:10:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1042-t1', '1042', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-12-01T22:12:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1037-t1', '1037', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-12-01T22:55:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1023-t2', '1023', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-12-01T23:05:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1036-t1', '1036', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-12-01T23:10:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1036-t2', '1036', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-12-01T23:22:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1037-t2', '1037', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-12-01T23:30:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1038-t2', '1038', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-12-01T23:48:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1039-t1', '1039', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-12-02T00:05:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1033-t2', '1033', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-12-02T00:12:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1031-t1', '1031', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-12-02T01:40:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1040-t2', '1040', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-12-02T01:55:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1040-t4', '1040', 'escalated', 'Заявка эскалирована', NULL, NULL, 'Оператор', '2026-12-02T01:55:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1024-t1', '1024', 'created', 'Заявка создана', 'Через форму поддержки', NULL, 'Клиент', '2026-12-02T02:20:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1041-t2', '1041', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-12-02T02:31:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('1042-t2', '1042', 'assigned', 'Назначен исполнитель', NULL, NULL, 'Оператор', '2026-12-02T03:14:00.000Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('tl-1796260236467-0hw37', '1042', 'status', 'Статус изменён на «closed»', NULL, 'u-6', 'Оператор', '2026-12-03T01:10:36.464Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('tl-1796260262849-uldei', '1039', 'status', 'Статус изменён на «assigned»', NULL, 'u-6', 'Оператор', '2026-12-03T01:11:02.848Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('tl-1043-created', '1043', 'created', 'Заявка создана', 'Через интерфейс WorkFlow', 'u-6', 'Оператор', '2026-12-03T01:24:06.753Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('tl-1796261058278-zuzt9', '1043', 'status', 'Статус изменён на «assigned»', NULL, 'u-6', 'Оператор', '2026-12-03T01:24:18.274Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('tl-1796261089597-zyvra', '1043', 'status', 'Статус изменён на «in-progress»', NULL, 'u-6', 'Оператор', '2026-12-03T01:24:49.595Z'::timestamptz);
+INSERT INTO timeline (id, request_id, type, title, description, author_id, author, created_at) VALUES ('tl-1796261554352-tcifp', '1039', 'status', 'Статус изменён на «Новая»', NULL, 'u-6', 'Оператор', '2026-12-03T01:32:34.351Z'::timestamptz);
+
+-- Комментарии
+INSERT INTO comments (id, request_id, author_id, body, internal, created_at) VALUES ('1025-c1', '1025', 'u-6', 'Заявка принята в работу, уточняем детали.', FALSE, '2026-11-26T23:00:00.000Z'::timestamptz);
+INSERT INTO comments (id, request_id, author_id, body, internal, created_at) VALUES ('1034-c1', '1034', 'u-6', 'Заявка принята в работу, уточняем детали.', FALSE, '2026-11-28T00:15:00.000Z'::timestamptz);
+INSERT INTO comments (id, request_id, author_id, body, internal, created_at) VALUES ('1021-c1', '1021', 'u-6', 'Заявка принята в работу, уточняем детали.', FALSE, '2026-11-28T04:10:00.000Z'::timestamptz);
+INSERT INTO comments (id, request_id, author_id, body, internal, created_at) VALUES ('1028-c1', '1028', 'u-6', 'Заявка принята в работу, уточняем детали.', FALSE, '2026-11-29T00:00:00.000Z'::timestamptz);
+INSERT INTO comments (id, request_id, author_id, body, internal, created_at) VALUES ('1027-c1', '1027', 'u-6', 'Заявка принята в работу, уточняем детали.', FALSE, '2026-11-30T05:30:00.000Z'::timestamptz);
+INSERT INTO comments (id, request_id, author_id, body, internal, created_at) VALUES ('1030-c1', '1030', 'u-6', 'Заявка принята в работу, уточняем детали.', FALSE, '2026-11-30T23:15:00.000Z'::timestamptz);
+INSERT INTO comments (id, request_id, author_id, body, internal, created_at) VALUES ('1040-c1', '1040', 'u-6', 'Заявка принята в работу, уточняем детали.', FALSE, '2026-12-01T06:20:00.000Z'::timestamptz);
+INSERT INTO comments (id, request_id, author_id, body, internal, created_at) VALUES ('1022-c1', '1022', 'u-6', 'Заявка принята в работу, уточняем детали.', FALSE, '2026-12-01T06:45:00.000Z'::timestamptz);
+INSERT INTO comments (id, request_id, author_id, body, internal, created_at) VALUES ('1033-c1', '1033', 'u-6', 'Заявка принята в работу, уточняем детали.', FALSE, '2026-12-01T20:05:00.000Z'::timestamptz);
+INSERT INTO comments (id, request_id, author_id, body, internal, created_at) VALUES ('1042-c1', '1042', 'u-6', 'Заявка принята в работу, уточняем детали.', FALSE, '2026-12-01T22:12:00.000Z'::timestamptz);
+INSERT INTO comments (id, request_id, author_id, body, internal, created_at) VALUES ('1037-c1', '1037', 'u-6', 'Заявка принята в работу, уточняем детали.', FALSE, '2026-12-01T22:55:00.000Z'::timestamptz);
+INSERT INTO comments (id, request_id, author_id, body, internal, created_at) VALUES ('1036-c1', '1036', 'u-6', 'Заявка принята в работу, уточняем детали.', FALSE, '2026-12-01T23:10:00.000Z'::timestamptz);
+INSERT INTO comments (id, request_id, author_id, body, internal, created_at) VALUES ('1039-c1', '1039', 'u-6', 'Заявка принята в работу, уточняем детали.', FALSE, '2026-12-02T00:05:00.000Z'::timestamptz);
+INSERT INTO comments (id, request_id, author_id, body, internal, created_at) VALUES ('1031-c1', '1031', 'u-6', 'Заявка принята в работу, уточняем детали.', FALSE, '2026-12-02T01:40:00.000Z'::timestamptz);
+INSERT INTO comments (id, request_id, author_id, body, internal, created_at) VALUES ('1024-c1', '1024', 'u-6', 'Заявка принята в работу, уточняем детали.', FALSE, '2026-12-02T02:20:00.000Z'::timestamptz);
+
+COMMIT;

@@ -1,0 +1,1259 @@
+{
+  "customers": [
+    {
+      "id": "c-1",
+      "name": "Брунгильда Брунгильдовна",
+      "company": "АО «Вектор»",
+      "email": "b.brungildovna@vector.ru",
+      "phone": "+7 (901) 240-11-08"
+    },
+    {
+      "id": "c-10",
+      "name": "Ирина Сокол",
+      "company": "ООО «Восход»",
+      "email": "i.sokol@voskhod.ru",
+      "phone": null
+    },
+    {
+      "id": "c-11",
+      "name": "Тимур Асланов",
+      "company": "ООО «Лотос»",
+      "email": "t.aslanov@lotos.ru",
+      "phone": null
+    },
+    {
+      "id": "c-12",
+      "name": "Наталья Ри",
+      "company": "АО «Спектр»",
+      "email": "n.ri@spektr.ru",
+      "phone": null
+    },
+    {
+      "id": "c-2",
+      "name": "Марк Левин",
+      "company": "ИП Левин",
+      "email": "mark.levin@mail.ru",
+      "phone": "+7 (914) 332-90-21"
+    },
+    {
+      "id": "c-3",
+      "name": "Елена Ким",
+      "company": "ООО «Северный свет»",
+      "email": "e.kim@northlight.ru",
+      "phone": null
+    },
+    {
+      "id": "c-4",
+      "name": "Павел Орлов",
+      "company": "ООО «Дельта»",
+      "email": "p.orlov@delta.ru",
+      "phone": null
+    },
+    {
+      "id": "c-5",
+      "name": "Ольга Тан",
+      "company": "ООО «Альфа-Сервис»",
+      "email": "o.tan@alfa-service.ru",
+      "phone": null
+    },
+    {
+      "id": "c-6",
+      "name": "Сергей Ким",
+      "company": "ООО «Торговый дом Юг»",
+      "email": "s.kim@tdyug.ru",
+      "phone": null
+    },
+    {
+      "id": "c-7",
+      "name": "Денис Волков",
+      "company": "ООО «Ритм»",
+      "email": "d.volkov@ritm.ru",
+      "phone": null
+    },
+    {
+      "id": "c-8",
+      "name": "Алина Гром",
+      "company": "АО «Прогресс»",
+      "email": "a.grom@progress.ru",
+      "phone": null
+    },
+    {
+      "id": "c-9",
+      "name": "Виктор Лу",
+      "company": "ООО «Меркурий»",
+      "email": "v.lu@mercury.ru",
+      "phone": null
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-1",
+      "name": "Доступ и учётные записи",
+      "color": null
+    },
+    {
+      "id": "cat-2",
+      "name": "Почтовые сервисы",
+      "color": null
+    },
+    {
+      "id": "cat-3",
+      "name": "Отчётность",
+      "color": null
+    },
+    {
+      "id": "cat-4",
+      "name": "Лицензии",
+      "color": null
+    },
+    {
+      "id": "cat-5",
+      "name": "Производительность",
+      "color": null
+    },
+    {
+      "id": "cat-6",
+      "name": "Интеграции",
+      "color": null
+    },
+    {
+      "id": "cat-7",
+      "name": "Мобильное приложение",
+      "color": null
+    },
+    {
+      "id": "cat-8",
+      "name": "Документы",
+      "color": null
+    }
+  ],
+  "requests": [
+    {
+      "id": "1020",
+      "number": "#1020",
+      "title": "Обращение без дополнительных данных",
+      "description": "",
+      "status": "new",
+      "priority": "normal",
+      "customer_id": null,
+      "category_id": null,
+      "assignee_id": null,
+      "created_by": "u-6",
+      "created_at": "2026-12-01T00:00:00.000Z",
+      "updated_at": "2026-12-01T00:00:00.000Z",
+      "due_at": null,
+      "sla_progress": 0,
+      "tags": []
+    },
+    {
+      "id": "1021",
+      "number": "#1021",
+      "title": "Недоступен раздел «Тарифы»",
+      "description": "При открытии тарифов — белый экран.",
+      "status": "resolved",
+      "priority": "normal",
+      "customer_id": "c-10",
+      "category_id": "cat-4",
+      "assignee_id": "u-1",
+      "created_by": "u-6",
+      "created_at": "2026-11-28T04:10:00.000Z",
+      "updated_at": "2026-11-29T23:00:00.000Z",
+      "due_at": "2026-12-01T08:00:00.000Z",
+      "sla_progress": 100,
+      "tags": [
+        "Тарифы"
+      ]
+    },
+    {
+      "id": "1022",
+      "number": "#1022",
+      "title": "Проблема с загрузкой аватара",
+      "description": "Аватар не сохраняется, после загрузки показывается ошибка.",
+      "status": "assigned",
+      "priority": "low",
+      "customer_id": "c-9",
+      "category_id": "cat-7",
+      "assignee_id": "u-4",
+      "created_by": "u-6",
+      "created_at": "2026-12-01T06:45:00.000Z",
+      "updated_at": "2026-12-01T07:10:00.000Z",
+      "due_at": "2026-12-07T02:00:00.000Z",
+      "sla_progress": 15,
+      "tags": [
+        "Аватар"
+      ]
+    },
+    {
+      "id": "1023",
+      "number": "#1023",
+      "title": "Ошибка синхронизации календаря",
+      "description": "Встречи не появляются в календаре после создания.",
+      "status": "in-progress",
+      "priority": "high",
+      "customer_id": "c-8",
+      "category_id": "cat-6",
+      "assignee_id": "u-2",
+      "created_by": "u-6",
+      "created_at": "2026-11-30T22:00:00.000Z",
+      "updated_at": "2026-12-01T23:05:00.000Z",
+      "due_at": "2026-12-03T08:00:00.000Z",
+      "sla_progress": 41,
+      "tags": [
+        "Календарь"
+      ]
+    },
+    {
+      "id": "1024",
+      "number": "#1024",
+      "title": "Нужен доступ к аналитике",
+      "description": "Просим включить роль аналитика для двух сотрудников.",
+      "status": "new",
+      "priority": "low",
+      "customer_id": "c-7",
+      "category_id": "cat-1",
+      "assignee_id": null,
+      "created_by": "u-6",
+      "created_at": "2026-12-02T02:20:00.000Z",
+      "updated_at": "2026-12-02T02:20:00.000Z",
+      "due_at": "2026-12-09T08:00:00.000Z",
+      "sla_progress": 4,
+      "tags": [
+        "Роли"
+      ]
+    },
+    {
+      "id": "1025",
+      "number": "#1025",
+      "title": "Не приходит SMS с кодом",
+      "description": "Код подтверждения не приходит на номер клиента.",
+      "status": "closed",
+      "priority": "normal",
+      "customer_id": "c-6",
+      "category_id": "cat-2",
+      "assignee_id": "u-4",
+      "created_by": "u-6",
+      "created_at": "2026-11-26T23:00:00.000Z",
+      "updated_at": "2026-11-28T00:15:00.000Z",
+      "due_at": "2026-11-29T08:00:00.000Z",
+      "sla_progress": 100,
+      "tags": [
+        "SMS"
+      ]
+    },
+    {
+      "id": "1026",
+      "number": "#1026",
+      "title": "Медленная выгрузка отчётов",
+      "description": "Отчёт за квартал формируется более 5 минут.",
+      "status": "waiting",
+      "priority": "normal",
+      "customer_id": "c-5",
+      "category_id": "cat-3",
+      "assignee_id": "u-3",
+      "created_by": "u-6",
+      "created_at": "2026-12-01T03:20:00.000Z",
+      "updated_at": "2026-12-01T20:30:00.000Z",
+      "due_at": "2026-12-05T08:00:00.000Z",
+      "sla_progress": 51,
+      "tags": [
+        "Отчёты"
+      ]
+    },
+    {
+      "id": "1027",
+      "number": "#1027",
+      "title": "Ошибка при оплате лицензии",
+      "description": "Платёж отклоняется, хотя карта действующая.",
+      "status": "escalated",
+      "priority": "high",
+      "customer_id": "c-4",
+      "category_id": "cat-4",
+      "assignee_id": "u-1",
+      "created_by": "u-6",
+      "created_at": "2026-11-30T05:30:00.000Z",
+      "updated_at": "2026-12-01T21:45:00.000Z",
+      "due_at": "2026-12-02T08:00:00.000Z",
+      "sla_progress": 76,
+      "tags": [
+        "Оплата"
+      ]
+    },
+    {
+      "id": "1028",
+      "number": "#1028",
+      "title": "Требуется доступ к новой базе",
+      "description": "Новому сотруднику нужен доступ к базе клиентов и справочнику.",
+      "status": "resolved",
+      "priority": "low",
+      "customer_id": "c-3",
+      "category_id": "cat-1",
+      "assignee_id": "u-1",
+      "created_by": "u-6",
+      "created_at": "2026-11-29T00:00:00.000Z",
+      "updated_at": "2026-11-30T01:20:00.000Z",
+      "due_at": "2026-12-02T02:00:00.000Z",
+      "sla_progress": 100,
+      "tags": [
+        "Доступ"
+      ]
+    },
+    {
+      "id": "1029",
+      "number": "#1029",
+      "title": "Некорректный экспорт в CSV",
+      "description": "В CSV попадают лишние столбцы, разделитель — точка с запятой.",
+      "status": "assigned",
+      "priority": "normal",
+      "customer_id": "c-2",
+      "category_id": "cat-3",
+      "assignee_id": "u-3",
+      "created_by": "u-6",
+      "created_at": "2026-11-30T02:40:00.000Z",
+      "updated_at": "2026-12-01T05:05:00.000Z",
+      "due_at": "2026-12-05T08:00:00.000Z",
+      "sla_progress": 44,
+      "tags": [
+        "CSV"
+      ]
+    },
+    {
+      "id": "1030",
+      "number": "#1030",
+      "title": "Не открывается раздел «Документы»",
+      "description": "Раздел документов возвращает пустой экран при переходе из меню.",
+      "status": "in-progress",
+      "priority": "normal",
+      "customer_id": "c-1",
+      "category_id": "cat-8",
+      "assignee_id": "u-2",
+      "created_by": "u-6",
+      "created_at": "2026-11-30T23:15:00.000Z",
+      "updated_at": "2026-12-01T22:10:00.000Z",
+      "due_at": "2026-12-04T02:00:00.000Z",
+      "sla_progress": 38,
+      "tags": [
+        "Документы"
+      ]
+    },
+    {
+      "id": "1031",
+      "number": "#1031",
+      "title": "Проблема с двухфакторной аутентификацией",
+      "description": "Коды из приложения-аутентификатора не принимаются, пользователь заблокирован.",
+      "status": "new",
+      "priority": "high",
+      "customer_id": "c-12",
+      "category_id": "cat-1",
+      "assignee_id": null,
+      "created_by": "u-6",
+      "created_at": "2026-12-02T01:40:00.000Z",
+      "updated_at": "2026-12-02T01:40:00.000Z",
+      "due_at": "2026-12-03T02:00:00.000Z",
+      "sla_progress": 9,
+      "tags": [
+        "2FA",
+        "Блокировка"
+      ]
+    },
+    {
+      "id": "1032",
+      "number": "#1032",
+      "title": "Заявка на добавление новой роли",
+      "description": "Просим добавить роль «Наблюдатель» с доступом только на чтение.",
+      "status": "new",
+      "priority": "low",
+      "customer_id": "c-11",
+      "category_id": "cat-1",
+      "assignee_id": null,
+      "created_by": "u-6",
+      "created_at": "2026-12-01T07:30:00.000Z",
+      "updated_at": "2026-12-01T07:30:00.000Z",
+      "due_at": "2026-12-08T08:00:00.000Z",
+      "sla_progress": 6,
+      "tags": [
+        "Роли",
+        "Права"
+      ]
+    },
+    {
+      "id": "1033",
+      "number": "#1033",
+      "title": "Сбой синхронизации с 1С",
+      "description": "С 6:00 не проходит синхронизация заказов с 1С. В журнале интеграции повторяется ошибка таймаута.",
+      "status": "waiting",
+      "priority": "critical",
+      "customer_id": "c-10",
+      "category_id": "cat-6",
+      "assignee_id": "u-3",
+      "created_by": "u-6",
+      "created_at": "2026-12-01T20:05:00.000Z",
+      "updated_at": "2026-12-02T00:12:00.000Z",
+      "due_at": "2026-12-02T06:00:00.000Z",
+      "sla_progress": 64,
+      "tags": [
+        "1С",
+        "Синхронизация"
+      ]
+    },
+    {
+      "id": "1034",
+      "number": "#1034",
+      "title": "Нужна консультация по настройке SLA",
+      "description": "Помогите настроить разные SLA для клиентов из разных тарифных планов.",
+      "status": "closed",
+      "priority": "low",
+      "customer_id": "c-9",
+      "category_id": "cat-5",
+      "assignee_id": "u-4",
+      "created_by": "u-6",
+      "created_at": "2026-11-28T00:15:00.000Z",
+      "updated_at": "2026-11-29T06:40:00.000Z",
+      "due_at": "2026-12-01T08:00:00.000Z",
+      "sla_progress": 100,
+      "tags": [
+        "SLA"
+      ]
+    },
+    {
+      "id": "1035",
+      "number": "#1035",
+      "title": "Ошибка 403 при выгрузке документов",
+      "description": "При скачивании документов из карточки клиента появляется ошибка 403. Права на просмотр есть.",
+      "status": "resolved",
+      "priority": "normal",
+      "customer_id": "c-8",
+      "category_id": "cat-8",
+      "assignee_id": "u-2",
+      "created_by": "u-6",
+      "created_at": "2026-11-30T04:05:00.000Z",
+      "updated_at": "2026-12-01T08:20:00.000Z",
+      "due_at": "2026-12-02T08:00:00.000Z",
+      "sla_progress": 100,
+      "tags": [
+        "Документы",
+        "Права"
+      ]
+    },
+    {
+      "id": "1036",
+      "number": "#1036",
+      "title": "Не приходят push-уведомления",
+      "description": "После переустановки мобильного приложения перестали приходить push-уведомления о новых заявках.",
+      "status": "assigned",
+      "priority": "low",
+      "customer_id": "c-7",
+      "category_id": "cat-7",
+      "assignee_id": "u-4",
+      "created_by": "u-6",
+      "created_at": "2026-12-01T23:10:00.000Z",
+      "updated_at": "2026-12-01T23:22:00.000Z",
+      "due_at": "2026-12-06T02:00:00.000Z",
+      "sla_progress": 8,
+      "tags": [
+        "Push",
+        "iOS"
+      ]
+    },
+    {
+      "id": "1037",
+      "number": "#1037",
+      "title": "Импорт клиентов из Excel завершается ошибкой",
+      "description": "При загрузке файла с 480 клиентами процесс завершается на 60% и выдаёт ошибку в строке 287.",
+      "status": "assigned",
+      "priority": "high",
+      "customer_id": "c-6",
+      "category_id": "cat-6",
+      "assignee_id": "u-3",
+      "created_by": "u-6",
+      "created_at": "2026-12-01T22:55:00.000Z",
+      "updated_at": "2026-12-01T23:30:00.000Z",
+      "due_at": "2026-12-03T05:00:00.000Z",
+      "sla_progress": 22,
+      "tags": [
+        "Импорт",
+        "Excel"
+      ]
+    },
+    {
+      "id": "1038",
+      "number": "#1038",
+      "title": "Медленно загружается личный кабинет",
+      "description": "Последние два дня личный кабинет открывается более 10 секунд, особенно с 9 до 11 утра.",
+      "status": "in-progress",
+      "priority": "normal",
+      "customer_id": "c-5",
+      "category_id": "cat-5",
+      "assignee_id": "u-2",
+      "created_by": "u-6",
+      "created_at": "2026-12-01T01:30:00.000Z",
+      "updated_at": "2026-12-01T23:48:00.000Z",
+      "due_at": "2026-12-04T08:00:00.000Z",
+      "sla_progress": 55,
+      "tags": [
+        "Производительность",
+        "ЛК"
+      ]
+    },
+    {
+      "id": "1039",
+      "number": "#1039",
+      "title": "Нужно продлить лицензию на 12 месяцев",
+      "description": "Заканчивается срок действия лицензии на 25 рабочих мест. Просим выставить счёт на продление.",
+      "status": "new",
+      "priority": "normal",
+      "customer_id": "c-4",
+      "category_id": "cat-4",
+      "assignee_id": "u-2",
+      "created_by": "u-6",
+      "created_at": "2026-12-02T00:05:00.000Z",
+      "updated_at": "2026-12-03T01:32:34.351Z",
+      "due_at": "2026-12-05T08:00:00.000Z",
+      "sla_progress": 12,
+      "tags": [
+        "Лицензии",
+        "Счёт"
+      ]
+    },
+    {
+      "id": "1040",
+      "number": "#1040",
+      "title": "Ошибка при формировании отчёта",
+      "description": "При выгрузке отчёта за ноябрь сервис возвращает ошибку 500. Отчёт нужен для планирования бюджета.",
+      "status": "escalated",
+      "priority": "critical",
+      "customer_id": "c-3",
+      "category_id": "cat-3",
+      "assignee_id": "u-3",
+      "created_by": "u-6",
+      "created_at": "2026-12-01T06:20:00.000Z",
+      "updated_at": "2026-12-02T01:55:00.000Z",
+      "due_at": "2026-12-02T10:00:00.000Z",
+      "sla_progress": 82,
+      "tags": [
+        "Отчёты",
+        "Бюджет"
+      ]
+    },
+    {
+      "id": "1041",
+      "number": "#1041",
+      "title": "Не приходит письмо с подтверждением",
+      "description": "Пользователь не получает письмо с подтверждением регистрации. Письма нет ни во входящих, ни в спаме.",
+      "status": "waiting",
+      "priority": "normal",
+      "customer_id": "c-2",
+      "category_id": "cat-2",
+      "assignee_id": "u-2",
+      "created_by": "u-6",
+      "created_at": "2026-12-01T21:40:00.000Z",
+      "updated_at": "2026-12-02T02:31:00.000Z",
+      "due_at": "2026-12-04T02:00:00.000Z",
+      "sla_progress": 28,
+      "tags": [
+        "E-mail",
+        "Регистрация"
+      ]
+    },
+    {
+      "id": "1042",
+      "number": "#1042",
+      "title": "Не работает доступ к CRM",
+      "description": "После вчерашнего обновления все сотрудники отдела продаж не могут авторизоваться в CRM: форма принимает пароль, но возвращает ошибку 500. Работа отдела остановлена.",
+      "status": "closed",
+      "priority": "high",
+      "customer_id": "c-1",
+      "category_id": "cat-1",
+      "assignee_id": "u-1",
+      "created_by": "u-6",
+      "created_at": "2026-12-01T22:12:00.000Z",
+      "updated_at": "2026-12-03T01:10:36.464Z",
+      "due_at": "2026-12-03T08:00:00.000Z",
+      "sla_progress": 46,
+      "tags": [
+        "CRM",
+        "Авторизация"
+      ]
+    },
+    {
+      "id": "1043",
+      "number": "#1043",
+      "title": "Тестовая заявка из PostgreSQL",
+      "description": "Проверка сквозного сценария создания заявки через сервер.",
+      "status": "in-progress",
+      "priority": "normal",
+      "customer_id": "c-1",
+      "category_id": null,
+      "assignee_id": null,
+      "created_by": "u-6",
+      "created_at": "2026-12-03T01:24:06.753Z",
+      "updated_at": "2026-12-03T01:24:49.595Z",
+      "due_at": "2026-12-05T01:24:06.753Z",
+      "sla_progress": 0,
+      "tags": []
+    }
+  ],
+  "timeline": [
+    {
+      "id": "1025-t1",
+      "request_id": "1025",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-11-26T23:00:00.000Z"
+    },
+    {
+      "id": "1034-t1",
+      "request_id": "1034",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-11-28T00:15:00.000Z"
+    },
+    {
+      "id": "1025-t2",
+      "request_id": "1025",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-11-28T00:15:00.000Z"
+    },
+    {
+      "id": "1025-t3",
+      "request_id": "1025",
+      "type": "resolved",
+      "title": "Заявка решена",
+      "description": null,
+      "author_id": null,
+      "author": "Исполнитель",
+      "created_at": "2026-11-28T00:15:00.000Z"
+    },
+    {
+      "id": "1021-t1",
+      "request_id": "1021",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-11-28T04:10:00.000Z"
+    },
+    {
+      "id": "1028-t1",
+      "request_id": "1028",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-11-29T00:00:00.000Z"
+    },
+    {
+      "id": "1034-t2",
+      "request_id": "1034",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-11-29T06:40:00.000Z"
+    },
+    {
+      "id": "1034-t3",
+      "request_id": "1034",
+      "type": "resolved",
+      "title": "Заявка решена",
+      "description": null,
+      "author_id": null,
+      "author": "Исполнитель",
+      "created_at": "2026-11-29T06:40:00.000Z"
+    },
+    {
+      "id": "1021-t3",
+      "request_id": "1021",
+      "type": "resolved",
+      "title": "Заявка решена",
+      "description": null,
+      "author_id": null,
+      "author": "Исполнитель",
+      "created_at": "2026-11-29T23:00:00.000Z"
+    },
+    {
+      "id": "1021-t2",
+      "request_id": "1021",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-11-29T23:00:00.000Z"
+    },
+    {
+      "id": "1028-t2",
+      "request_id": "1028",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-11-30T01:20:00.000Z"
+    },
+    {
+      "id": "1028-t3",
+      "request_id": "1028",
+      "type": "resolved",
+      "title": "Заявка решена",
+      "description": null,
+      "author_id": null,
+      "author": "Исполнитель",
+      "created_at": "2026-11-30T01:20:00.000Z"
+    },
+    {
+      "id": "1029-t1",
+      "request_id": "1029",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-11-30T02:40:00.000Z"
+    },
+    {
+      "id": "1035-t1",
+      "request_id": "1035",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-11-30T04:05:00.000Z"
+    },
+    {
+      "id": "1027-t1",
+      "request_id": "1027",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-11-30T05:30:00.000Z"
+    },
+    {
+      "id": "1023-t1",
+      "request_id": "1023",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-11-30T22:00:00.000Z"
+    },
+    {
+      "id": "1030-t1",
+      "request_id": "1030",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-11-30T23:15:00.000Z"
+    },
+    {
+      "id": "1020-t1",
+      "request_id": "1020",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "id": "1038-t1",
+      "request_id": "1038",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-12-01T01:30:00.000Z"
+    },
+    {
+      "id": "1026-t1",
+      "request_id": "1026",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-12-01T03:20:00.000Z"
+    },
+    {
+      "id": "1029-t2",
+      "request_id": "1029",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-12-01T05:05:00.000Z"
+    },
+    {
+      "id": "1040-t1",
+      "request_id": "1040",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-12-01T06:20:00.000Z"
+    },
+    {
+      "id": "1022-t1",
+      "request_id": "1022",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-12-01T06:45:00.000Z"
+    },
+    {
+      "id": "1022-t2",
+      "request_id": "1022",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-12-01T07:10:00.000Z"
+    },
+    {
+      "id": "1032-t1",
+      "request_id": "1032",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-12-01T07:30:00.000Z"
+    },
+    {
+      "id": "1035-t2",
+      "request_id": "1035",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-12-01T08:20:00.000Z"
+    },
+    {
+      "id": "1035-t3",
+      "request_id": "1035",
+      "type": "resolved",
+      "title": "Заявка решена",
+      "description": null,
+      "author_id": null,
+      "author": "Исполнитель",
+      "created_at": "2026-12-01T08:20:00.000Z"
+    },
+    {
+      "id": "1033-t1",
+      "request_id": "1033",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-12-01T20:05:00.000Z"
+    },
+    {
+      "id": "1026-t2",
+      "request_id": "1026",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-12-01T20:30:00.000Z"
+    },
+    {
+      "id": "1041-t1",
+      "request_id": "1041",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-12-01T21:40:00.000Z"
+    },
+    {
+      "id": "1027-t2",
+      "request_id": "1027",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-12-01T21:45:00.000Z"
+    },
+    {
+      "id": "1027-t4",
+      "request_id": "1027",
+      "type": "escalated",
+      "title": "Заявка эскалирована",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-12-01T21:45:00.000Z"
+    },
+    {
+      "id": "1030-t2",
+      "request_id": "1030",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-12-01T22:10:00.000Z"
+    },
+    {
+      "id": "1042-t1",
+      "request_id": "1042",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-12-01T22:12:00.000Z"
+    },
+    {
+      "id": "1037-t1",
+      "request_id": "1037",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-12-01T22:55:00.000Z"
+    },
+    {
+      "id": "1023-t2",
+      "request_id": "1023",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-12-01T23:05:00.000Z"
+    },
+    {
+      "id": "1036-t1",
+      "request_id": "1036",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-12-01T23:10:00.000Z"
+    },
+    {
+      "id": "1036-t2",
+      "request_id": "1036",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-12-01T23:22:00.000Z"
+    },
+    {
+      "id": "1037-t2",
+      "request_id": "1037",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-12-01T23:30:00.000Z"
+    },
+    {
+      "id": "1038-t2",
+      "request_id": "1038",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-12-01T23:48:00.000Z"
+    },
+    {
+      "id": "1039-t1",
+      "request_id": "1039",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-12-02T00:05:00.000Z"
+    },
+    {
+      "id": "1033-t2",
+      "request_id": "1033",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-12-02T00:12:00.000Z"
+    },
+    {
+      "id": "1031-t1",
+      "request_id": "1031",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-12-02T01:40:00.000Z"
+    },
+    {
+      "id": "1040-t2",
+      "request_id": "1040",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-12-02T01:55:00.000Z"
+    },
+    {
+      "id": "1040-t4",
+      "request_id": "1040",
+      "type": "escalated",
+      "title": "Заявка эскалирована",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-12-02T01:55:00.000Z"
+    },
+    {
+      "id": "1024-t1",
+      "request_id": "1024",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через форму поддержки",
+      "author_id": null,
+      "author": "Клиент",
+      "created_at": "2026-12-02T02:20:00.000Z"
+    },
+    {
+      "id": "1041-t2",
+      "request_id": "1041",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-12-02T02:31:00.000Z"
+    },
+    {
+      "id": "1042-t2",
+      "request_id": "1042",
+      "type": "assigned",
+      "title": "Назначен исполнитель",
+      "description": null,
+      "author_id": null,
+      "author": "Оператор",
+      "created_at": "2026-12-02T03:14:00.000Z"
+    },
+    {
+      "id": "tl-1796260236467-0hw37",
+      "request_id": "1042",
+      "type": "status",
+      "title": "Статус изменён на «closed»",
+      "description": null,
+      "author_id": "u-6",
+      "author": "Оператор",
+      "created_at": "2026-12-03T01:10:36.464Z"
+    },
+    {
+      "id": "tl-1796260262849-uldei",
+      "request_id": "1039",
+      "type": "status",
+      "title": "Статус изменён на «assigned»",
+      "description": null,
+      "author_id": "u-6",
+      "author": "Оператор",
+      "created_at": "2026-12-03T01:11:02.848Z"
+    },
+    {
+      "id": "tl-1043-created",
+      "request_id": "1043",
+      "type": "created",
+      "title": "Заявка создана",
+      "description": "Через интерфейс WorkFlow",
+      "author_id": "u-6",
+      "author": "Оператор",
+      "created_at": "2026-12-03T01:24:06.753Z"
+    },
+    {
+      "id": "tl-1796261058278-zuzt9",
+      "request_id": "1043",
+      "type": "status",
+      "title": "Статус изменён на «assigned»",
+      "description": null,
+      "author_id": "u-6",
+      "author": "Оператор",
+      "created_at": "2026-12-03T01:24:18.274Z"
+    },
+    {
+      "id": "tl-1796261089597-zyvra",
+      "request_id": "1043",
+      "type": "status",
+      "title": "Статус изменён на «in-progress»",
+      "description": null,
+      "author_id": "u-6",
+      "author": "Оператор",
+      "created_at": "2026-12-03T01:24:49.595Z"
+    },
+    {
+      "id": "tl-1796261554352-tcifp",
+      "request_id": "1039",
+      "type": "status",
+      "title": "Статус изменён на «Новая»",
+      "description": null,
+      "author_id": "u-6",
+      "author": "Оператор",
+      "created_at": "2026-12-03T01:32:34.351Z"
+    }
+  ],
+  "comments": [
+    {
+      "id": "1025-c1",
+      "request_id": "1025",
+      "author_id": "u-6",
+      "body": "Заявка принята в работу, уточняем детали.",
+      "internal": false,
+      "created_at": "2026-11-26T23:00:00.000Z"
+    },
+    {
+      "id": "1034-c1",
+      "request_id": "1034",
+      "author_id": "u-6",
+      "body": "Заявка принята в работу, уточняем детали.",
+      "internal": false,
+      "created_at": "2026-11-28T00:15:00.000Z"
+    },
+    {
+      "id": "1021-c1",
+      "request_id": "1021",
+      "author_id": "u-6",
+      "body": "Заявка принята в работу, уточняем детали.",
+      "internal": false,
+      "created_at": "2026-11-28T04:10:00.000Z"
+    },
+    {
+      "id": "1028-c1",
+      "request_id": "1028",
+      "author_id": "u-6",
+      "body": "Заявка принята в работу, уточняем детали.",
+      "internal": false,
+      "created_at": "2026-11-29T00:00:00.000Z"
+    },
+    {
+      "id": "1027-c1",
+      "request_id": "1027",
+      "author_id": "u-6",
+      "body": "Заявка принята в работу, уточняем детали.",
+      "internal": false,
+      "created_at": "2026-11-30T05:30:00.000Z"
+    },
+    {
+      "id": "1030-c1",
+      "request_id": "1030",
+      "author_id": "u-6",
+      "body": "Заявка принята в работу, уточняем детали.",
+      "internal": false,
+      "created_at": "2026-11-30T23:15:00.000Z"
+    },
+    {
+      "id": "1040-c1",
+      "request_id": "1040",
+      "author_id": "u-6",
+      "body": "Заявка принята в работу, уточняем детали.",
+      "internal": false,
+      "created_at": "2026-12-01T06:20:00.000Z"
+    },
+    {
+      "id": "1022-c1",
+      "request_id": "1022",
+      "author_id": "u-6",
+      "body": "Заявка принята в работу, уточняем детали.",
+      "internal": false,
+      "created_at": "2026-12-01T06:45:00.000Z"
+    },
+    {
+      "id": "1033-c1",
+      "request_id": "1033",
+      "author_id": "u-6",
+      "body": "Заявка принята в работу, уточняем детали.",
+      "internal": false,
+      "created_at": "2026-12-01T20:05:00.000Z"
+    },
+    {
+      "id": "1042-c1",
+      "request_id": "1042",
+      "author_id": "u-6",
+      "body": "Заявка принята в работу, уточняем детали.",
+      "internal": false,
+      "created_at": "2026-12-01T22:12:00.000Z"
+    },
+    {
+      "id": "1037-c1",
+      "request_id": "1037",
+      "author_id": "u-6",
+      "body": "Заявка принята в работу, уточняем детали.",
+      "internal": false,
+      "created_at": "2026-12-01T22:55:00.000Z"
+    },
+    {
+      "id": "1036-c1",
+      "request_id": "1036",
+      "author_id": "u-6",
+      "body": "Заявка принята в работу, уточняем детали.",
+      "internal": false,
+      "created_at": "2026-12-01T23:10:00.000Z"
+    },
+    {
+      "id": "1039-c1",
+      "request_id": "1039",
+      "author_id": "u-6",
+      "body": "Заявка принята в работу, уточняем детали.",
+      "internal": false,
+      "created_at": "2026-12-02T00:05:00.000Z"
+    },
+    {
+      "id": "1031-c1",
+      "request_id": "1031",
+      "author_id": "u-6",
+      "body": "Заявка принята в работу, уточняем детали.",
+      "internal": false,
+      "created_at": "2026-12-02T01:40:00.000Z"
+    },
+    {
+      "id": "1024-c1",
+      "request_id": "1024",
+      "author_id": "u-6",
+      "body": "Заявка принята в работу, уточняем детали.",
+      "internal": false,
+      "created_at": "2026-12-02T02:20:00.000Z"
+    }
+  ]
+}
